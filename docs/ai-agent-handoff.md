@@ -74,9 +74,10 @@ JavaScript and TypeScript gates are the org `node/` pack ([TOOL-002](issues.yml)
 
 ## Suggested next work
 
-1. Run Compose on a Docker host: `bash scripts/compose-up.sh` and confirm `/health` plus Hermes against Postgres ([PROTO-002](issues.yml), [SYS-002](issues.yml)).
-2. Raise `--per-subcategory` / `--live-patents` toward SYS-009 caps once keys are configured ([PROTO-003](issues.yml), [PROD-001](issues.yml)).
-3. Non-Fake LLM for a live hindcast once a provider is configured (`DELPHI_LLM_KIND=cloud|local`, [SYS-006](issues.yml)).
+1. Make the required check green again: base image, pypdf, shared workflows, and Dependabot access ([GATE-002](issues.yml)). It fails on every pull request until then.
+2. Run Compose on a Docker host: `bash scripts/compose-up.sh` and confirm `/health` plus Hermes against Postgres ([PROTO-002](issues.yml), [SYS-002](issues.yml)).
+3. Raise `--per-subcategory` / `--live-patents` toward SYS-009 caps once keys are configured ([PROTO-003](issues.yml), [PROD-001](issues.yml)).
+4. Non-Fake LLM for a live hindcast once a provider is configured (`DELPHI_LLM_KIND=cloud|local`, [SYS-006](issues.yml)).
 
 ## Known pitfalls
 

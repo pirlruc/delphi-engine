@@ -131,6 +131,100 @@ milestones:
               - test ! -d docs/proposal
               - rg -n 'guardrails/tree/1.15.0/node' README.md
 
+      - id: GATE-002
+        status: open
+        title: Make the required check green on every pull request again
+        decision: >-
+          In the context of a public prototype with few releases, facing pins
+          that age without anybody changing the code, we decided to update the
+          pins and to let Dependabot read every source it watches, to achieve
+          a green required check, accepting a monthly update.
+        description: >-
+          Measured on 2026-12-29. The base image is 54 days old, and the limit
+          is 30. All 30 scan exceptions expired on 2026-12-20. A Trivy scan of
+          the image built on 2026-12-19 finds 21 high or critical ids: 11 of
+          the 30 known ones and 10 new ones. Five of the new ones have a fix
+          and sit in the Python packaging tools, which the Dockerfile removes.
+          pypdf 7.1.1 has one high finding (GHSA-vxwm-8m4v-3m2w). The other
+          findings are in filelock 4.2.4, which the pinned pydevops 3.7.4
+          installs. The fixes are in filelock 4.3.0, and pydevops 4.1.0 has
+          4.6.0 or later. On pull requests of Dependabot, the pinned
+          container-lint does not fetch its scripts and ends with exit code
+          127. Containerdevops 6.27.0 has a step for them. Dependabot could
+          not update the submodules on 2026-12-01, because guardrails and
+          github-scaffold are private and the repository has no Dependabot
+          secret.
+        overview:
+          problem: >-
+            Since December 2026 the aggregate job "required" fails on every
+            pull request, whatever it changes. A check that is always red
+            hides the next real failure.
+          goal: >-
+            Update the base image, pypdf, and the shared workflows, and give
+            Dependabot read access to the private submodules, so that the
+            pins stay current.
+        architecture:
+          target: Dockerfile, uv.lock, and .github/workflows/ci.yml
+          modules:
+            - Dockerfile
+            - uv.lock
+            - .github/workflows
+            - .github/dependabot.yml
+        acceptance_criteria:
+          - The required job passes on a pull request, and no gate is lowered
+          - The container-scan job runs again, because container-build passes
+          - Every scan exception names a finding without a fix and has a date in the future
+          - Dependabot updates the submodules without an error
+        guardrail_refs:
+          - DOCKER-BUILD-006
+          - DOCKER-SEC-001
+          - SC-DEP-001
+          - CI-018
+        tasks:
+          - id: GATE-002-T1
+            status: open
+            title: Update pypdf to 7.2.0 and close GHSA-vxwm-8m4v-3m2w
+            instructions:
+              files:
+                - uv.lock
+            verification:
+              - Pull request 84 of Dependabot or an own branch brings pypdf 7.2.0 to main
+              - bash scripts/check-ci-local.sh
+              - The supply-chain job passes
+          - id: GATE-002-T2
+            status: open
+            title: Update the base image and review the expired scan exceptions
+            instructions:
+              files:
+                - Dockerfile
+                - .trivyignore.yaml
+                - .grype.yaml
+            verification:
+              - The exceptions that the new image does not need are gone
+              - The maintainer approved each new exception and each new date
+              - The container-build and container-scan jobs pass
+          - id: GATE-002-T3
+            status: open
+            title: Pin the current pydevops, containerdevops, and commondevops
+            instructions:
+              files:
+                - .github/workflows/ci.yml
+                - docs/ai-agent-handoff.md
+            verification:
+              - The breaking changes of pydevops 4.0.0 are read and applied
+              - The reporting job has no medium or high finding
+              - The container-lint job passes on a pull request of Dependabot
+          - id: GATE-002-T4
+            status: open
+            title: Let Dependabot read the private submodules
+            instructions:
+              files:
+                - .github/dependabot.yml
+            verification:
+              - The maintainer created the Dependabot secret DEPENDABOT_GITHUB_TOKEN with read access to the contents of both submodules
+              - dependabot.yml names the registry for the submodules
+              - The next Dependabot run for submodules ends with success
+
       - id: GATE-001
         status: done
         title: GitHub Actions run on pull requests and pushes to main
