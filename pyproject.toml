@@ -3,6 +3,7 @@ name = "delphi-engine"
 version = "0.1.0"
 description = "Workspace root for Delphi Engine. The installable packages are the members."
 requires-python = ">=3.13"
+license = "LicenseRef-Proprietary"
 dependencies = []
 
 [tool.uv]
