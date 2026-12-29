@@ -160,3 +160,7 @@ Python package gates (ruff, mypy, interrogate, pytest with 95% coverage) run as 
 - [`docs/ai-agent-handoff.md`](docs/ai-agent-handoff.md)
 - [`docs/issues.yml`](docs/issues.yml)
 - [`docs/limitations.md`](docs/limitations.md)
+
+## License
+
+Proprietary — All Rights Reserved. See [LICENSE](LICENSE).
